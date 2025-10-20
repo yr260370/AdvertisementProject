@@ -11,11 +11,10 @@ import {
 
 function AdForm({ open, onClose, onSubmit, areaNumber }) {
   const [title, setTitle] = useState("");
-  const [packageType, setPackageType] = useState(1); // ברירת מחדל - חבילת ניסיון
+  const [packageType, setPackageType] = useState(1); 
   const [image, setImage] = useState(null);
 
   const handleSubmit = () => {
-    // ולידציה
     if (!title.trim()) {
       alert("יש להזין נושא לפרסומת");
       return;
@@ -37,23 +36,17 @@ function AdForm({ open, onClose, onSubmit, areaNumber }) {
       imgUrl: image,
       client: { email: localStorage.getItem("userEmail") },
       adPackage: { idPackage: parseInt(packageType) },
-    };
-    
-    console.log("שולח נתונים:", adData);
-    
-    // קריאה לפונקציה עם טיפול בשגיאות
+    };      
     onSubmit(adData).catch(error => {
       console.error("שגיאה בפרסום:", error);
     });
     
-    // איפוס הטופס
     setTitle("");
     setPackageType(1);
     setImage(null);
   };
 
   const handleClose = () => {
-    // איפוס הטופס בעת סגירה
     setTitle("");
     setPackageType(1);
     setImage(null);

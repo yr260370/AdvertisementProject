@@ -18,7 +18,6 @@ function AdArea({ areaNumber, ad, onRequestPublish, onAdClick }) {
             style={{ cursor: "pointer" }}
             onClick={() => onAdClick && onAdClick(areaNumber)}
             onError={(e) => {
-              // טיפול בשגיאה ללא הודעות מיותרות למשתמש
               if (!e.target.src.includes('default.png')) {
                 e.target.src = `${process.env.PUBLIC_URL}/images/default.png`;
               }

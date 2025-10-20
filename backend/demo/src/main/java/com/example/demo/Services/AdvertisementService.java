@@ -28,13 +28,11 @@ public class AdvertisementService {
 
     // שמירת פרסומת חדשה
     public Advertisment saveAdvertisment(Advertisment advertisment) {
-        // 1) חיפוש הלקוח לפי אימייל
         String email = advertisment.getClient().getEmail();
         Client existingClient = clientRepository.findById(email)
                 .orElseThrow(() -> new RuntimeException("Client not found with email: " + email));
         advertisment.setClient(existingClient);
 
-        // חיפוש החבילה לפי מזהה
         int packageId = advertisment.getAdPackage().getIdPackage();
         AdPackage existingPackage = packageRepository.findById(packageId)
                 .orElseThrow(() -> new RuntimeException("Package not found with id: " + packageId));
@@ -43,11 +41,9 @@ public class AdvertisementService {
         advertisment.setActive(true);
         advertisment.setEnters(0);
 
-        // שמירה
         return advertisementRepository.save(advertisment);
     }
 
-    // שליפת פרסומת פעילה לאזור מסוים - עם בדיקת תוקף אבל ללא עדכון כניסות
     public Optional<Advertisment> getActiveAdForArea(int numOfArea) {
         Optional<Advertisment> adOpt = advertisementRepository
                 .findFirstActiveByNumOfAreaOrderByCreatedAtDesc(numOfArea);
@@ -57,8 +53,6 @@ public class AdvertisementService {
         }
 
         Advertisment advertisment = adOpt.get();
-
-        // בדיקת תקינות הנתונים
         if (advertisment.getAdPackage() == null) {
             System.out.println("Warning: Ad package is null for ad ID: " + advertisment.getId());
             return Optional.empty();
@@ -66,7 +60,6 @@ public class AdvertisementService {
 
         AdPackage adPackage = advertisment.getAdPackage();
 
-        // בדיקת תוקף לפי תאריך
         LocalDate expiryDate = advertisment.getCreatedAt().plusDays(adPackage.getDays());
         if (expiryDate.isBefore(LocalDate.now())) {
             System.out.println("Ad expired by date: " + advertisment.getId());
@@ -75,7 +68,6 @@ public class AdvertisementService {
             return Optional.empty();
         }
 
-        // בדיקת תוקף לפי מספר כניסות
         if (advertisment.getEnters() >= adPackage.getEnters()) {
             System.out.println("Ad expired by enters: " + advertisment.getEnters() + "/" + adPackage.getEnters());
             advertisment.setActive(false);
@@ -83,14 +75,11 @@ public class AdvertisementService {
             return Optional.empty();
         }
 
-        // מחזירים את הפרסומת ללא עדכון כניסות
         System.out.println("Returning active ad: ID=" + advertisment.getId() +
                 ", Enters=" + advertisment.getEnters() + "/" + adPackage.getEnters());
         return Optional.of(advertisment);
     }
 
-    // הצגת פרסומת ועדכון כניסות לפי חבילת פרסום
-    // מה זה האטריביוט?
     @Transactional
     public Advertisment showAdvertisment(int numOfArea) {
         Optional<Advertisment> adOpt = advertisementRepository
@@ -102,14 +91,12 @@ public class AdvertisementService {
 
         Advertisment advertisment = adOpt.get();
 
-        // בדיקה שיש חבילה
         if (advertisment.getAdPackage() == null) {
             return null;
         }
 
         AdPackage adPackage = advertisment.getAdPackage();
 
-        // בדיקת תוקף לפי תאריך
         LocalDate expiryDate = advertisment.getCreatedAt().plusDays(adPackage.getDays());
         if (expiryDate.isBefore(LocalDate.now())) {
             advertisment.setActive(false);
@@ -117,27 +104,23 @@ public class AdvertisementService {
             return null;
         }
 
-        // בדיקת תוקף לפי כניסות - לפני העדכון!
         if (advertisment.getEnters() >= adPackage.getEnters()) {
             advertisment.setActive(false);
             advertisementRepository.save(advertisment);
             return null;
         }
 
-        // עדכון כניסות
         int currentEnters = advertisment.getEnters();
         advertisment.setEnters(currentEnters + 1);
 
         System.out.println("Area " + numOfArea + ": " + currentEnters + " -> " + (currentEnters + 1) +
                 " / " + adPackage.getEnters());
 
-        // בדיקה אם הגענו למקסימום אחרי העדכון
         if (advertisment.getEnters() >= adPackage.getEnters()) {
             advertisment.setActive(false);
             System.out.println("Ad reached limit - deactivating");
         }
 
-        // שמירה ל-DB
         Advertisment saved = advertisementRepository.save(advertisment);
         return saved;
     }

@@ -14,7 +14,7 @@ export async function getPackageById(id) {
   return await res.json();
 }
 
-// הוספת חבילה חדשה (בדרך כלל למנהל)
+// הוספת חבילה חדשה
 export async function createPackage(pkg) {
   const res = await fetch(API_URL, {
     method: "POST",

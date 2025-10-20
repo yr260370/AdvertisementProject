@@ -2,7 +2,7 @@ const API_URL = "http://localhost:8080/api/ads";
 
 export async function getAdByArea(areaNumber) {
   try {
-    // קריאה לפונקציה שגם טוענת וגם מעדכנת את מספר הכניסות
+    // קריאה לפונקציה שטוענת ומעדכנת את מספר הכניסות
     const res = await fetch(`${API_URL}/show/${areaNumber}`, {
       method: "GET",
       headers: { "Content-Type": "application/json" }
@@ -19,7 +19,7 @@ export async function getAdByArea(areaNumber) {
 
     const text = await res.text();
     if (!text || text.trim() === "") {
-      return null; // תגובה ריקה - פרסומת לא פעילה יותר
+      return null; 
     }
 
     return JSON.parse(text);
@@ -45,6 +45,6 @@ export async function createAd(adData) {
     return await res.json();
   } catch (err) {
     console.error("שגיאה ביצירת פרסומת:", err);
-    throw err; // זרוק את השגיאה הלאה
+    throw err; 
   }
 }

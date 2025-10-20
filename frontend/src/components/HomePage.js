@@ -32,7 +32,6 @@ function HomePage() {
         method: "POST",
         headers: { "Content-Type": "application/json" }
       });
-      console.log("Views updated");
       loadAllAds();
     } catch (err) {
       console.error("Error:", err);
@@ -54,7 +53,6 @@ function HomePage() {
         });
         
         if (res.ok) {
-          // בדיקה אם התגובה באמת מכילה JSON
           const text = await res.text();
           if (text && text.trim() !== "") {
             try {
@@ -66,10 +64,7 @@ function HomePage() {
               console.error(`JSON parsing error for area ${i}:`, parseError);
             }
           }
-        } else if (res.status === 204) {
-          // אין פרסומת לאזור הזה - זה תקין
-          console.log(`No ad for area ${i}`);
-        }
+        } else if (res.status === 204) {}
       } catch (err) {
         console.error(`Error loading ad for area ${i}:`, err);
       }
@@ -152,9 +147,7 @@ function HomePage() {
         setUserEmail(null);
         
         setShowAdForm(false);
-        setSelectedArea(null);
-        
-        console.log("Ad published successfully!");
+        setSelectedArea(null);        
       } else {
         const errorText = await res.text();
         console.error("Error saving ad:", res.status, errorText);

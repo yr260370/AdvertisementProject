@@ -27,10 +27,9 @@ public class Advertisment {
     @CreationTimestamp
     private LocalDate createdAt;
     private int enters = 0;
-    private int numOfArea; // מס אזור הפרסום
-    private String email; // מייל הלקוח
-    // private int numPackage; // מזהה חבילת הפרסום
-    private boolean active = true; // מצב פרסום
+    private int numOfArea; 
+    private String email; 
+    private boolean active = true;
     @Column(columnDefinition = "TEXT")
     private String imgUrl;
 
